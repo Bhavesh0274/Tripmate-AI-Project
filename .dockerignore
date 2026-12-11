@@ -5,3 +5,10 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.env
+.git
+__pycache__/
+*.pdf
+INTERVIEW_*.md
+TRIPMATE_COMPLETE_GUIDE.md
+excalidraw_files/
