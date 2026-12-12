@@ -48,7 +48,9 @@ WEATHER_ENV["OPENWEATHER_API_KEY"] = (
 
 llm = ChatGroq(
     model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
-    api_key=GROQ_API_KEY
+    api_key=GROQ_API_KEY,
+    max_tokens=256,   # only extracts a destination name
+    max_retries=6,
 )
 
 

@@ -54,8 +54,19 @@ if not GROQ_API_KEY:
 
 llm = ChatGroq(
     model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
-    api_key=GROQ_API_KEY
+    api_key=GROQ_API_KEY,
+    # Groq's free tier allows ~8000 tokens per request *including* the reply,
+    # and 8000 tokens per minute overall. Cap the reply size and let the
+    # client wait-and-retry when the per-minute limit is hit.
+    max_tokens=int(os.getenv("GROQ_MAX_TOKENS", "2048")),
+    max_retries=6,
 )
+
+
+def clip(value, limit: int) -> str:
+    """Trim tool output so prompts stay within Groq's token limits (~4 chars per token)."""
+    text = str(value)
+    return text if len(text) <= limit else text[:limit] + "\n...[truncated]"
 
 
 # =========================
@@ -146,8 +157,8 @@ def flight_agent(state: TravelState):
 
         prompt = FLIGHT_AGENT_PROMPT.format(
             query=query,
-            airport_data=str(airports)[:3000],
-            airline_data=str(airlines)[:3000]
+            airport_data=clip(airports, 1500),
+            airline_data=clip(airlines, 1500)
         )
 
         response = llm.invoke([
@@ -187,7 +198,7 @@ def hotel_agent(state: TravelState):
     hotel_results = asyncio.run(tavily_mcp_search(query))
 
     return {
-        "hotel_results": hotel_results,
+        "hotel_results": clip(hotel_results, 3000),
         "messages": [
             AIMessage(content="Hotel information fetched.")
         ],
@@ -216,10 +227,10 @@ def weather_agent(state: TravelState):
     return {
         "weather_results": f"""
         Current Weather:
-        {weather_data}
+        {clip(weather_data, 600)}
 
         Forecast:
-        {forecast_data}
+        {clip(forecast_data, 1400)}
         """,
         "messages": [
             AIMessage(
@@ -243,7 +254,7 @@ User Query:
 {state['user_query']}
 
 Flight Results:
-{state['flight_results']}
+{clip(state['flight_results'], 2500)}
 
 Hotel Results:
 {state['hotel_results']}
@@ -279,13 +290,13 @@ User Request:
 {state['user_query']}
 
 Flights:
-{state['flight_results']}
+{clip(state['flight_results'], 1500)}
 
 Hotels:
-{state['hotel_results']}
+{clip(state['hotel_results'], 1500)}
 
 Weather:
-{state['weather_results']}
+{clip(state['weather_results'], 1000)}
 
 Itinerary:
 {state['itinerary']}
