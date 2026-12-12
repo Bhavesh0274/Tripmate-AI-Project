@@ -17,3 +17,5 @@ services:
         sync: false
       - key: DEFAULT_ORIGIN_IATA
         value: DAC
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b

@@ -94,6 +94,7 @@ AVIATIONSTACK_API_KEY=your_aviationstack_api_key
 TAVILY_API_KEY=your_tavily_api_key
 OPENWEATHER_API_KEY=your_openweather_api_key
 DEFAULT_ORIGIN_IATA=DAC
+GROQ_MODEL=openai/gpt-oss-120b   # optional; any model from console.groq.com/docs/models
 ```
 
 ## Installation
